@@ -1,7 +1,7 @@
+
 from typing import TypedDict, List
 
 from langgraph.graph import StateGraph, START, END
-
 from src.config import ROLE_REQUIREMENTS
 
 
@@ -20,18 +20,30 @@ def analyze_resume(state: CareerState):
     text = state["resume_text"].lower()
 
     known_skills = [
-        "python", "java", "sql", "html", "css",
-        "javascript", "git", "github",
-        "machine learning", "data structures",
-        "algorithms", "excel", "statistics",
-        "problem solving"
+        "machine learning",
+        "data structures",
+        "problem solving",
+        "javascript",
+        "python",
+        "java",
+        "sql",
+        "html",
+        "css",
+        "git",
+        "github",
+        "algorithms",
+        "excel",
+        "statistics"
     ]
 
-    skills = [
-        skill.title()
-        for skill in known_skills
-        if skill in text
-    ]
+    skills = []
+
+    for skill in known_skills:
+        if skill == "java":
+            if "java" in text and "javascript" not in text:
+                skills.append("Java")
+        elif skill in text:
+            skills.append(skill.title())
 
     return {"skills": skills}
 
@@ -55,7 +67,6 @@ def identify_skill_gaps(state: CareerState):
 
 def recommend_career(state: CareerState):
     skills = state["skills"]
-
     recommendations = []
 
     if any(s in skills for s in ["Python", "Machine Learning"]):
@@ -64,7 +75,7 @@ def recommend_career(state: CareerState):
     if "Java" in skills:
         recommendations.append("Java Full Stack Developer")
 
-    if "SQL" in skills:
+    if "Sql" in skills:
         recommendations.append("Data Analyst")
 
     if not recommendations:
