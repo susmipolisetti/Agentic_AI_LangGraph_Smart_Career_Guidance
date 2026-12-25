@@ -1,80 +1,70 @@
-class ResumeAnalysisAgent:
+from typing import TypedDict, List
+from langgraph.graph import StateGraph, START, END
 
-    def analyze_resume(self, resume_data):
-        skills = resume_data.get("skills", [])
-        education = resume_data.get("education", "")
-
-        return {
-            "skills": skills,
-            "education": education
-        }
-
-
-class SkillGapAgent:
-
-    REQUIRED_SKILLS = [
-        "Python",
-        "SQL",
-        "Git",
-        "GitHub",
-        "Data Structures",
-        "Communication"
-    ]
-
-    def find_skill_gap(self, skills):
-        missing = []
-
-        for skill in self.REQUIRED_SKILLS:
-            if skill.lower() not in [s.strip().lower() for s in skills]:
-                missing.append(skill)
-
-        return missing
+from agents import (
+    ResumeAnalysisAgent,
+    SkillGapAgent,
+    CareerRecommendationAgent,
+    LearningRoadmapAgent,
+    JobMatchingAgent
+)
 
 
-class CareerRecommendationAgent:
-
-    def recommend(self, skills):
-
-        skills = [s.lower() for s in skills]
-
-        if "python" in skills:
-            return "AI / Machine Learning Engineer"
-
-        elif "java" in skills:
-            return "Java Full Stack Developer"
-
-        elif "sql" in skills:
-            return "Data Analyst"
-
-        elif "c++" in skills:
-            return "Software Engineer"
-
-        return "Software Developer"
+class CareerState(TypedDict):
+    resume_data: dict
+    skills: List[str]
+    education: str
+    missing_skills: List[str]
+    career: str
+    roadmap: List[str]
+    jobs: List[str]
 
 
-class LearningRoadmapAgent:
-
-    def generate(self):
-
-        return [
-            "Learn Python",
-            "Practice DSA",
-            "Learn SQL",
-            "Build Projects",
-            "Learn Git & GitHub",
-            "Practice Aptitude",
-            "Apply for Jobs"
-        ]
+def analyze_resume(state: CareerState):
+    result = ResumeAnalysisAgent().analyze_resume(
+        state["resume_data"]
+    )
+    return result
 
 
-class JobMatchingAgent:
+def analyze_skill_gap(state: CareerState):
+    missing = SkillGapAgent().find_skill_gap(
+        state["skills"]
+    )
+    return {"missing_skills": missing}
 
-    def suggest_jobs(self):
 
-        return [
-            "Software Engineer",
-            "Python Developer",
-            "AI Engineer",
-            "Data Analyst",
-            "ML Engineer"
-          ]
+def recommend_career(state: CareerState):
+    career = CareerRecommendationAgent().recommend(
+        state["skills"]
+    )
+    return {"career": career}
+
+
+def generate_roadmap(state: CareerState):
+    roadmap = LearningRoadmapAgent().generate()
+    return {"roadmap": roadmap}
+
+
+def match_jobs(state: CareerState):
+    jobs = JobMatchingAgent().suggest_jobs()
+    return {"jobs": jobs}
+
+
+def build_workflow():
+    graph = StateGraph(CareerState)
+
+    graph.add_node("resume_analysis", analyze_resume)
+    graph.add_node("skill_gap", analyze_skill_gap)
+    graph.add_node("career_recommendation", recommend_career)
+    graph.add_node("learning_roadmap", generate_roadmap)
+    graph.add_node("job_matching", match_jobs)
+
+    graph.add_edge(START, "resume_analysis")
+    graph.add_edge("resume_analysis", "skill_gap")
+    graph.add_edge("skill_gap", "career_recommendation")
+    graph.add_edge("career_recommendation", "learning_roadmap")
+    graph.add_edge("learning_roadmap", "job_matching")
+    graph.add_edge("job_matching", END)
+
+    return graph.compile()
