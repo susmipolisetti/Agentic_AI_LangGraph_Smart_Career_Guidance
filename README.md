@@ -3,7 +3,6 @@
 A beginner-friendly resume-based career guidance application built with **Python, Streamlit, and LangGraph**.
 
 ## Features
-
 - Upload a selectable-text PDF or TXT resume.
 - Detect skills from a configurable skill catalogue.
 - Compare skills with the requirements of a selected target role.
