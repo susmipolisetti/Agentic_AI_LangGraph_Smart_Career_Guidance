@@ -1,90 +1,79 @@
 
 import streamlit as st
 
-from src.config import APP_TITLE, APP_SUBTITLE
-from src.resume_parser import extract_text, clean_text
-from src.workflow import build_workflow
-from src.report_generator import build_report
-
+from resume_parser import parse_resume
+from workflow import (
+    ResumeAnalysisAgent,
+    SkillGapAgent,
+    CareerRecommendationAgent,
+    LearningRoadmapAgent,
+    JobMatchingAgent,
+)
+from report_generator import generate_report
 
 st.set_page_config(
-    page_title=APP_TITLE,
+    page_title="Smart Career Guidance Agent",
     page_icon="🚀",
     layout="wide"
 )
 
-st.title(APP_TITLE)
-st.caption(APP_SUBTITLE)
-
-st.divider()
+st.title("🚀 Smart Career Guidance Agent")
+st.caption("AI-Based Resume Analysis and Career Guidance")
 
 name = st.text_input("Enter Your Name")
-target_role = st.text_input(
-    "Target Career Role",
-    placeholder="e.g. Software Engineer"
-)
-
-uploaded_file = st.file_uploader(
-    "Upload Your Resume",
-    type=["pdf", "txt"]
-)
-
-manual_skills = st.text_area(
-    "Or enter your skills manually",
-    placeholder="Python, SQL, HTML, CSS, Git"
-)
+education = st.text_input("Enter Your Qualification")
+skills_input = st.text_area("Enter Your Skills (comma separated)")
 
 if st.button("Analyze Resume", type="primary"):
 
     if not name.strip():
         st.warning("Please enter your name.")
 
-    elif uploaded_file is None and not manual_skills.strip():
-        st.warning("Please upload a resume or enter your skills.")
+    elif not skills_input.strip():
+        st.warning("Please enter your skills.")
 
     else:
-        with st.spinner("Analyzing your career profile..."):
+        import re
 
-            resume_text = ""
+        skills = [
+            skill.strip()
+            for skill in re.split(r"[,\n]+", skills_input)
+            if skill.strip()
+        ]
 
-            if uploaded_file is not None:
-                resume_text = extract_text(uploaded_file)
-                resume_text = clean_text(resume_text)
+        resume_data = parse_resume(name, education, skills)
 
-            if manual_skills.strip():
-                resume_text += "\nSkills: " + manual_skills
+        analysis = ResumeAnalysisAgent().analyze_resume(resume_data)
+        missing_skills = SkillGapAgent().find_skill_gap(skills)
+        career = CareerRecommendationAgent().recommend(skills)
+        roadmap = LearningRoadmapAgent().generate()
+        jobs = JobMatchingAgent().suggest_jobs()
 
-            initial_state = {
-                "name": name,
-                "resume_text": resume_text,
-                "target_role": target_role
-            }
+        result = {
+            "career": career,
+            "missing_skills": missing_skills,
+            "roadmap": roadmap,
+            "jobs": jobs,
+        }
 
-            workflow = build_workflow()
-            result = workflow.invoke(initial_state)
+        st.success("Analysis Completed!")
 
-        st.success("Analysis completed!")
+        st.subheader("Resume Analysis")
+        st.write(analysis)
 
-        st.subheader("1. Skills Identified")
-        st.write(result.get("skills", []))
+        st.subheader("Recommended Career")
+        st.write(career)
 
-        st.subheader("2. Skill Gaps")
-        st.write(result.get("skill_gaps", []))
+        st.subheader("Missing Skills")
+        for skill in missing_skills:
+            st.write("-", skill)
 
-        st.subheader("3. Career Recommendations")
-        st.write(result.get("recommendations", []))
+        st.subheader("Learning Roadmap")
+        for step in roadmap:
+            st.write("-", step)
 
-        st.subheader("4. Learning Roadmap")
-        st.write(result.get("roadmap", []))
+        st.subheader("Suggested Jobs")
+        for job in jobs:
+            st.write("-", job)
 
-        st.subheader("5. Job Matches")
-        st.write(result.get("job_matches", []))
-
-        report = build_report(result)
-
-        st.download_button(
-            label="Download Career Report",
-            data=report,
-            file_name="career_guidance_report.txt",
-            mime="text/plain"
-        )
+        generate_report(result)
