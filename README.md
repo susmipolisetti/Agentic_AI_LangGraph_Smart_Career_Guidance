@@ -21,7 +21,7 @@ This version is a **rule-based prototype**. LangGraph manages the workflow, whil
 
 ```text
 Smart_Career_Guidance_Agent/
-├── app.py
+├── streamlit_app.py
 ├── requirements.txt
 ├── README.md
 ├── .env.example
