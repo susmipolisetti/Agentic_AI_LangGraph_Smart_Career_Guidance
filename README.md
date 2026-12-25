@@ -1,106 +1,97 @@
 # Smart Career Guidance Agent
 
-A beginner-friendly resume-based career guidance application built with **Python, Streamlit, and LangGraph**.
+A Python-based career guidance application built using **Python and Streamlit**. It analyzes user-provided skills and provides career recommendations, skill-gap identification, learning roadmaps, and suggested job roles.
 
 ## Features
-- Upload a selectable-text PDF or TXT resume.
-- Detect skills from a configurable skill catalogue.
-- Compare skills with the requirements of a selected target role.
-- Recommend career paths using transparent match percentages.
-- Generate a week-by-week learning roadmap.
-- Compare the candidate profile with a small set of sample job-role requirements.
-- Download a career guidance report in Markdown format.
-- Run the workflow as connected LangGraph nodes.
 
-## Important scope note
+- Enter personal and educational details.
+- Add technical skills using comma-separated or newline-separated input.
+- Identify existing skills.
+- Find missing skills based on predefined requirements.
+- Recommend suitable career paths.
+- Generate a learning roadmap.
+- Suggest relevant entry-level job roles.
+- Display results through an interactive Streamlit interface.
 
-This version is a **rule-based prototype**. LangGraph manages the workflow, while skill extraction and recommendations use rules and a small editable catalogue. It does not currently call Gemini/OpenAI, browse live job listings, or guarantee job eligibility. The match percentages are indicative only.
+## Technologies Used
 
-## Project structure
+- Python
+- Streamlit
+- Git and GitHub
+
+## Project Structure
 
 ```text
-Smart_Career_Guidance_Agent/
+Agentic_AI_LangGraph_Smart_Career_Guidance/
 ├── streamlit_app.py
+├── app.py
+├── agents.py
+├── workflow.py
+├── resume_parser.py
+├── job_matcher.py
+├── report_generator.py
+├── career_dataset.csv
 ├── requirements.txt
 ├── README.md
-├── .env.example
 ├── .gitignore
-├── src/
-│   ├── __init__.py
-│   ├── config.py
-│   ├── resume_parser.py
-│   ├── skill_analyzer.py
-│   ├── career_recommender.py
-│   ├── roadmap.py
-│   ├── job_matcher.py
-│   ├── report_generator.py
-│   └── workflow.py
-└── tests/
-    └── test_core.py
+└── .env.example
 ```
 
-## Run locally in VS Code
+## How to Run Locally
 
-### 1. Download and extract
+### 1. Clone the repository
 
-Download this repository as a ZIP file from GitHub and extract it. Open the extracted `Smart_Career_Guidance_Agent` folder in VS Code.
-
-### 2. Create a virtual environment
-
-Windows PowerShell:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
+```bash
+git clone https://github.com/susmipolisetti/Agentic_AI_LangGraph_Smart_Career_Guidance.git
 ```
 
-If PowerShell blocks activation, use Command Prompt:
+### 2. Open the project folder
 
-```bat
-.venv\\Scripts\\activate.bat
-```
+Open the extracted project folder in VS Code.
 
 ### 3. Install dependencies
 
 ```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+py -m pip install -r requirements.txt
 ```
 
-### 4. Start the application
+### 4. Run the application
 
 ```bash
-streamlit run streamlit_app.py
+py -m streamlit run streamlit_app.py
 ```
 
-Streamlit will print a local address. Open that address in your browser.
+### 5. Open in browser
 
-### 5. Run the basic tests
+Open the local URL displayed in the terminal, usually:
 
-```bash
-python -m unittest discover -s tests -v
+```text
+http://localhost:8501
 ```
 
-## Upload to GitHub
+## How It Works
 
-1. Create a new GitHub repository.
-2. Extract this ZIP file.
-3. Upload the **contents inside** `Smart_Career_Guidance_Agent` to the repository (including the `src` and `tests` folders).
-4. Commit the files.
-5. Do not upload `.env`, `.venv`, or personal resumes.
+1. Enter your name and educational qualification.
+2. Enter your technical skills.
+3. Click **Analyze Resume**.
+4. View your career recommendation.
+5. Review missing skills.
+6. Explore the learning roadmap and suggested jobs.
 
-## Customizing the skill catalogue
+## Current Scope
 
-Edit `SKILL_CATALOG` and `ROLE_REQUIREMENTS` in `src/config.py`. Add skills and role requirements that are relevant to the roles you want to support.
+This version uses predefined rules and skill requirements for career recommendations. It is a beginner-friendly prototype and does not currently provide live job listings or external AI-powered analysis.
 
-## Current limitations
+## Future Improvements
 
-- Scanned-image PDFs are not OCR-processed.
-- Skill detection is catalogue/keyword based; it can miss synonyms and context.
-- Job-role requirements are sample data, not live company vacancies.
-- Match percentages are not hiring probabilities.
-- No external LLM or API integration is included in this version.
+- Resume PDF parsing.
+- Advanced LangGraph workflow integration.
+- AI-powered career recommendations.
+- Improved job matching.
+- Downloadable career reports.
 
-## Privacy
+## Author
 
-Resume text is processed by this local application and is not intentionally sent to an external AI service in this version. Avoid uploading other people's personal documents. Keep future API keys private and never commit them to GitHub.
+**Susmitha Polisetty**
+
+GitHub: https://github.com/susmipolisetty
