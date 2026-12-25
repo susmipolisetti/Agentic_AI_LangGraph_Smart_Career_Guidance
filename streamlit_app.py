@@ -1,35 +1,90 @@
+
 import streamlit as st
 
-st.set_page_config(page_title="Smart Career Guidance Agent")
+from src.config import APP_TITLE, APP_SUBTITLE
+from src.resume_parser import extract_text, clean_text
+from src.workflow import build_workflow
+from src.report_generator import build_report
 
-st.title("🚀 Smart Career Guidance Agent")
+
+st.set_page_config(
+    page_title=APP_TITLE,
+    page_icon="🚀",
+    layout="wide"
+)
+
+st.title(APP_TITLE)
+st.caption(APP_SUBTITLE)
+
+st.divider()
 
 name = st.text_input("Enter Your Name")
-education = st.text_input("Qualification")
-skills = st.text_area("Enter Skills (comma separated)")
+target_role = st.text_input(
+    "Target Career Role",
+    placeholder="e.g. Software Engineer"
+)
 
-if st.button("Analyze Resume"):
+uploaded_file = st.file_uploader(
+    "Upload Your Resume",
+    type=["pdf", "txt"]
+)
 
-    skills_list = [s.strip().lower() for s in skills.split(",")]
+manual_skills = st.text_area(
+    "Or enter your skills manually",
+    placeholder="Python, SQL, HTML, CSS, Git"
+)
 
-    if "python" in skills_list:
-        career = "AI / Machine Learning Engineer"
-    elif "java" in skills_list:
-        career = "Java Full Stack Developer"
-    elif "sql" in skills_list:
-        career = "Data Analyst"
+if st.button("Analyze Resume", type="primary"):
+
+    if not name.strip():
+        st.warning("Please enter your name.")
+
+    elif uploaded_file is None and not manual_skills.strip():
+        st.warning("Please upload a resume or enter your skills.")
+
     else:
-        career = "Software Developer"
+        with st.spinner("Analyzing your career profile..."):
 
-    st.success("Analysis Completed")
+            resume_text = ""
 
-    st.subheader("Career Recommendation")
-    st.write(career)
+            if uploaded_file is not None:
+                resume_text = extract_text(uploaded_file)
+                resume_text = clean_text(resume_text)
 
-    st.subheader("Learning Roadmap")
+            if manual_skills.strip():
+                resume_text += "\nSkills: " + manual_skills
 
-    st.write("• Learn Python")
-    st.write("• Practice DSA")
-    st.write("• Learn SQL")
-    st.write("• Build Projects")
-    st.write("• Apply for Jobs")
+            initial_state = {
+                "name": name,
+                "resume_text": resume_text,
+                "target_role": target_role
+            }
+
+            workflow = build_workflow()
+            result = workflow.invoke(initial_state)
+
+        st.success("Analysis completed!")
+
+        st.subheader("1. Skills Identified")
+        st.write(result.get("skills", []))
+
+        st.subheader("2. Skill Gaps")
+        st.write(result.get("skill_gaps", []))
+
+        st.subheader("3. Career Recommendations")
+        st.write(result.get("recommendations", []))
+
+        st.subheader("4. Learning Roadmap")
+        st.write(result.get("roadmap", []))
+
+        st.subheader("5. Job Matches")
+        st.write(result.get("job_matches", []))
+
+        report = build_report(result)
+
+        st.download_button(
+            label="Download Career Report",
+            data=report,
+            file_name="career_guidance_report.txt",
+            mime="text/plain"
+        )
