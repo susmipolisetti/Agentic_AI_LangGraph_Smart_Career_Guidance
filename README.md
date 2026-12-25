@@ -52,7 +52,7 @@ Windows PowerShell:
 
 ```powershell
 python -m venv .venv
-.venv\\Scripts\\Activate.ps1
+.venv\Scripts\Activate.ps1
 ```
 
 If PowerShell blocks activation, use Command Prompt:
@@ -71,7 +71,7 @@ pip install -r requirements.txt
 ### 4. Start the application
 
 ```bash
-streamlit run app.py
+streamlit run streamlit_app.py
 ```
 
 Streamlit will print a local address. Open that address in your browser.
